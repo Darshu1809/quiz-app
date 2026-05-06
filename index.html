@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quiz App</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  background: url("bg.jpg") no-repeat center center/cover;
+  overflow: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  backdrop-filter: blur(6px);
+  background: rgba(0,0,0,0.35);
+  z-index: 0;
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* CARD */
+.box {
+  width: 92%;
+  max-width: 460px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  color: white;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  padding: 18px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.page { display: none; }
+.active { display: block; }
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #00c853;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* QUESTION */
+.question {
+  margin: 16px 0;
+}
+
+.question p {
+  color: #0b2a5b;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+/* OPTION BUTTONS */
+.option-btn {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+  border: none;
+  text-align: left;
+  background: rgba(255,255,255,0.18);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.option-btn:hover {
+  background: rgba(255,255,255,0.30);
+}
+
+.option-btn.selected {
+  background: #0b2a5b;
+  color: white;
+}
+
+/* RESULT */
+.result {
+  text-align: center;
+  font-size: 16px;
+}
+
+/* ANSWERS */
+.answers {
+  margin-top: 15px;
+  padding: 10px;
+  background: rgba(0,0,0,0.25);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* WATERMARK */
+.watermark {
+  font-size: 11px;
+  opacity: 0.6;
+  margin-top: 15px;
+  text-align: right;
+}
+
+/* ========================= */
+/* 🎉 UAE CONFETTI FIX HERE */
+/* ========================= */
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  top: -10px;
+  animation: fall linear forwards;
+  z-index: 9999;
+  border-radius: 2px;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- PAGE 1 -->
+<div class="box page active" id="page1">
+  <h2>Student Details</h2>
+
+  <input type="text" id="studentName" placeholder="Enter your name">
+  <input type="text" id="studentClass" placeholder="Enter your class">
+
+  <button onclick="goToQuiz()">Start Quiz</button>
+
+  <div class="watermark">Created by Teacher: Gnanapoongothai Thiyagarajan</div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="box page" id="page2">
+
+  <h2>Quick Quiz</h2>
+
+  <div class="question">
+    <p>1. Physics principle used in THAAD system?</p> 
+    <button class="option-btn q1" onclick="selectOption('q1', this, 'Newton')">Newton's law</button>
+    <button class="option-btn q1" onclick="selectOption('q1', this, 'Charles')">Charles law</button>
+    <button class="option-btn q1" onclick="selectOption('q1', this, 'Momentum')">Momentum and collision</button>
+  </div>
+
+  <div class="question">
+    <p>2. Energy conversion in missile interception?</p> 
+    <button class="option-btn q2" onclick="selectOption('q2', this, 'Electrical')">Electrical → magnetic</button>
+    <button class="option-btn q2" onclick="selectOption('q2', this, 'Kinetic')">Kinetic → heat/light/sound</button>
+    <button class="option-btn q2" onclick="selectOption('q2', this, 'Mechanical')">Mechanical → sound</button>
+  </div>
+
+  <div class="question">
+    <p>3. THAAD belongs to?</p>
+    <button class="option-btn q3" onclick="selectOption('q3', this, 'Ground')">Ground Battalion</button>
+    <button class="option-btn q3" onclick="selectOption('q3', this, 'Naval')">Naval</button>
+    <button class="option-btn q3" onclick="selectOption('q3', this, 'Airforce')">Airforce</button>
+  </div>
+
+  <button onclick="submitQuiz()">Submit</button>
+
+  <div class="watermark">Created by Teacher: Gnanapoongothai Thiyagarajan</div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="box page" id="page3">
+<h2 style="text-align:center; margin:10px 0 15px 0;">Result</h2>
+
+  <div class="result" id="resultText"></div>
+
+  <div class="answers">
+    <b>Correct Answers:</b><br>
+    1. Momentum and collision<br>
+    2. Kinetic → heat, light and sound<br>
+    3. Airforce
+  </div>
+
+  <div class="watermark">Created by Teacher: Gnanapoongothai Thiyagarajan</div>
+</div>
+
+</div>
+
+<script>
+
+let answers = {};
+
+function goToQuiz() {
+  if (!studentName.value || !studentClass.value) {
+    alert("Enter details");
+    return;
+  }
+
+  page1.classList.remove("active");
+  page2.classList.add("active");
+}
+
+function selectOption(q, btn, value) {
+  answers[q] = value;
+
+  document.querySelectorAll("." + q).forEach(b => {
+    b.classList.remove("selected");
+  });
+
+  btn.classList.add("selected");
+}
+
+function submitQuiz() {
+
+  if (!answers.q1 || !answers.q2 || !answers.q3) {
+    alert("Answer all questions");
+    return;
+  }
+
+  let score = 0;
+
+  if (answers.q1 === "Momentum") score++;
+  if (answers.q2 === "Kinetic") score++;
+  if (answers.q3 === "Airforce") score++;
+
+  page2.classList.remove("active");
+  page3.classList.add("active");
+
+  resultText.innerHTML =
+    `Your Score: <b>${score}/3</b><br><br>
+     🎉 Congratulations! You are a proud daughter of UAE 🇦🇪`;
+
+  startUAEConfetti();
+
+  // 🔥 SEND TO GOOGLE SHEET
+  sendToSheet(score);
+}
+
+/* 🇦🇪 UAE FLAG CONFETTI */
+function startUAEConfetti() {
+
+  const colors = ["#ff0000", "#000000", "#00aa00"];
+
+  // keep generating continuously (long effect)
+  let duration = 8000; // 8 seconds of spawning
+  let interval = setInterval(() => {
+
+    const c = document.createElement("div");
+    c.classList.add("confetti");
+
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    c.style.width = Math.random() * 8 + 6 + "px";
+    c.style.height = Math.random() * 8 + 6 + "px";
+    c.style.animationDuration = (Math.random() * 4 + 4) + "s"; // slower fall
+
+    document.body.appendChild(c);
+
+    // remove AFTER long fall (not early)
+    setTimeout(() => c.remove(), 10000);
+
+  }, 120); // keeps spawning confetti
+
+  // stop spawning after duration
+  setTimeout(() => clearInterval(interval), duration);
+}
+function sendToSheet(score) {
+
+  const url = "https://script.google.com/macros/s/AKfycbxSH25qMI1mM8KGarGxTbwvQdQjGzvhgfTuYAqBL9jsND50U6ioFvs60OWO_Yt7nvF_/exec";
+
+  const payload = {
+    name: document.getElementById("studentName").value,
+    class: document.getElementById("studentClass").value,
+    q1: answers.q1,
+    q2: answers.q2,
+    q3: answers.q3,
+    score: score
+  };
+
+  fetch(url, {
+    method: "POST",
+    body: JSON.stringify(payload)
+  })
+  .then(res => res.text())
+  .then(data => {
+    console.log("Sheet response:", data);
+  })
+  .catch(err => {
+    console.error("Error sending to sheet:", err);
+  });
+}
+
+</script>
+
+</body>
+</html>
